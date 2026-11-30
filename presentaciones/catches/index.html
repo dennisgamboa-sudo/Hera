@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Denno Gamboa for CATCHES</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=IBM+Plex+Mono&display=swap">
+<style>
+/* HERA Luminous Blue at night: a WebGL nebula of lavender light (Denno) with his work in tilted orbits. One dark look on purpose. Text left, system right; stacks on phones. */
+:root{
+  --night:#1B1E52; --navy:#14163A; --ink:#F7F7FD; --soft:#D3D7F5; --faint:#9EA5DA;
+  --lum:#AAB3E3; --pale:#DDE1FF; --royal:#4A58C2; --line:rgba(221,225,255,.24); --glass:rgba(58,64,140,.42);
+  --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --serif:"Bodoni Moda", Didot, Georgia, serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:#1B1E52;color:var(--ink)}
+body{margin:0;font:400 16px/1.55 var(--display);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+.stage{position:relative;min-height:max(660px,min(100svh,1000px));overflow:hidden;
+  background:
+    radial-gradient(22% 30% at 60% 50%,rgba(20,22,58,.55),transparent 72%),
+    radial-gradient(50% 55% at 60% 50%,rgba(122,134,214,.5),transparent 76%),
+    radial-gradient(55% 60% at 0% 100%,rgba(170,179,227,.38),transparent 70%),
+    radial-gradient(45% 40% at 100% 0%,rgba(170,179,227,.42),transparent 70%),
+    linear-gradient(160deg,#3B4196 0%,#252A6E 45%,#1B1E52 100%)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 60% 50%,transparent 60%,rgba(14,16,48,.45))}
+.viz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{cursor:grab;touch-action:pan-y}
+#ov.drag{cursor:grabbing}
+.top{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:20px max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.brand{font:900 17px/1 var(--display);font-stretch:125%;letter-spacing:.04em}
+.brand i{font:400 11px/1 var(--mono);font-style:normal;letter-spacing:.14em;color:var(--soft);margin-left:12px}
+.for{font:400 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.for::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pale);margin-right:9px;box-shadow:0 0 10px var(--pale),0 0 20px var(--royal)}
+.intro{position:absolute;z-index:3;left:max(20px,5vw);top:50%;transform:translateY(-50%);max-width:min(560px,38vw);pointer-events:none}
+.intro>*{pointer-events:auto}
+.hi{font:400 15px/1.4 var(--display);color:var(--soft);margin:0 0 20px}
+h1{margin:0;font:900 clamp(48px,6.6vw,108px)/.9 var(--display);font-stretch:125%;letter-spacing:-.005em;text-transform:uppercase;color:var(--ink)}
+h1 span{display:block;color:#C9CEF0;text-shadow:0 0 16px rgba(201,206,240,.9),0 0 50px rgba(170,179,227,.95)}
+.lede{margin:26px 0 0;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:#E6E8FA;max-width:32ch}
+.how{margin:18px 0 0;font:400 11.5px/1.7 var(--mono);letter-spacing:.08em;color:var(--faint)}
+.labels{position:absolute;inset:0;z-index:2;pointer-events:none}
+.astro{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;color:var(--ink);cursor:pointer;padding:10px 12px;
+  font:800 11.5px/1 var(--display);font-stretch:125%;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  transition:opacity .35s,color .3s;text-shadow:0 0 14px rgba(27,30,82,1),0 0 4px rgba(27,30,82,1)}
+.astro[aria-pressed="true"]{color:var(--pale);text-shadow:0 0 14px rgba(170,179,227,.9),0 0 4px rgba(6,7,26,1)}
+.astro.dim{opacity:.32}
+.astro.off{opacity:0;pointer-events:none}
+.card{position:absolute;z-index:4;right:max(20px,env(safe-area-inset-right,0px));bottom:24px;width:min(360px,calc(100% - 40px));
+  background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--line);border-radius:18px;padding:18px 20px 20px;display:grid;gap:9px;
+  box-shadow:0 40px 80px -40px rgba(0,0,0,.8),inset 0 1px 0 rgba(221,225,255,.08)}
+.card .k{font:400 10.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--lum)}
+.card h2{margin:0;font:900 21px/1.1 var(--display);font-stretch:118%;text-transform:uppercase;letter-spacing:.01em}
+.card p{margin:0;font-size:15px;line-height:1.5;color:var(--soft)}
+.card .go{justify-self:start;margin-top:4px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 14px/1 var(--display);
+  background:var(--pale);color:var(--navy);border-radius:999px;padding:11px 17px;box-shadow:0 0 24px rgba(170,179,227,.45)}
+.card .go:hover{background:#fff}
+.card .media{display:flex;gap:8px;margin:2px 0}.card .media:empty{display:none}
+.card .media video,.card .media img{height:min(230px,30vh);width:auto;max-width:100%;border-radius:10px;background:#0B0D26;display:block;min-width:0}
+/* Cerebro flow */
+.flow{list-style:none;margin:0;padding:12px;width:100%;display:grid;gap:6px;background:rgba(6,7,26,.7);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+.flow li{position:relative;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--lum);font-size:13px;line-height:1.3;opacity:.32;animation:fl 9s infinite}
+.flow li b{font:400 10px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pale)}
+.flow li:nth-child(2){animation-delay:1.5s}.flow li:nth-child(3){animation-delay:3s}.flow li:nth-child(4){animation-delay:4.5s}.flow li:nth-child(5){animation-delay:6s}.flow li:nth-child(6){animation-delay:7.5s}
+.flow li i{position:absolute;right:10px;top:50%;width:44px;height:44px;margin-top:-22px;border:1.5px solid var(--pale);border-radius:50%;display:grid;place-items:center;font:400 8px var(--mono);font-style:normal;letter-spacing:.12em;color:var(--pale);transform:rotate(-14deg) scale(.6);opacity:0;animation:stamp 9s infinite 6s;box-shadow:0 0 14px rgba(170,179,227,.5)}
+@keyframes fl{0%,100%{opacity:.32;background:transparent}4%,14%{opacity:1;background:rgba(170,179,227,.14);box-shadow:inset 2px 0 0 var(--pale)}22%{opacity:.6;background:transparent;box-shadow:none}}
+@keyframes stamp{0%{opacity:0;transform:rotate(-30deg) scale(1.6)}4%,60%{opacity:1;transform:rotate(-14deg) scale(1)}80%,100%{opacity:0}}
+/* Stories shelf */
+.shelf-wrap{display:grid;gap:10px;width:100%}
+.shelf{display:flex;gap:14px;justify-content:center;padding:16px 8px 12px;background:radial-gradient(80% 90% at 50% 100%,rgba(74,88,194,.35),rgba(6,7,26,.5));border:1px solid var(--line);border-radius:12px;perspective:700px}
+.bk{position:relative;width:76px;height:108px;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.bk:hover{transform:translateY(-4px)}
+.bk .pg,.bk .cv{position:absolute;inset:0;border-radius:2px 6px 6px 2px}
+.bk .pg{background:#F2F3F7;box-shadow:inset 6px 0 10px -6px rgba(0,0,0,.4);display:grid;align-content:center;gap:8px;text-align:center;padding:8px;font:400 8px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#6A6F9C}
+.bk .pg i{font:italic 400 13px/1.1 var(--serif);letter-spacing:0;text-transform:none;color:#14163A}.bk .pg em{font-style:normal}
+.bk .cv{transform-origin:left center;transition:transform .7s cubic-bezier(.2,.8,.2,1);display:grid;align-content:end;padding:9px;text-align:left;box-shadow:2px 8px 18px -4px rgba(0,0,0,.6);backface-visibility:hidden}
+.bk .cv b{font:500 14px/1.05 var(--serif);color:#F2F3F7}
+.bk0 .cv{background:url(media/golpe-cover.jpg) center/cover,#DCD3BC}.bk0 .cv b{display:none}
+.bk1 .cv{background:linear-gradient(180deg,rgba(10,12,40,.1),rgba(10,12,40,.85)),url(media/kierck-desesperanza.jpg) center/cover,#0B0C22}
+.bk2 .cv{background:linear-gradient(180deg,rgba(15,63,58,.05),rgba(15,63,58,.55)),url(media/verde-cover.jpg) center/cover,#4FA597;align-content:center;text-align:center;outline:1px solid rgba(216,243,236,.6);outline-offset:-6px}
+.bk2 .cv b{font:italic 500 17px/1 var(--serif);color:#F4FFFB;text-shadow:0 1px 8px rgba(15,63,58,.8)}
+.bk2 .cv::after{content:"DENNO GAMBOA · SERIES";position:absolute;left:0;right:0;bottom:9px;font:400 5.5px/1 var(--mono);letter-spacing:.14em;color:#E6FBF5;text-align:center}
+.bk.open{transform:translateY(-8px)}.bk.open .cv{box-shadow:0 0 0 1.5px var(--pale),0 0 26px rgba(201,206,240,.75),2px 10px 20px -4px rgba(0,0,0,.6)}
+.bk-txt{display:grid;gap:6px}.bk-txt em{font:400 10.5px/1.4 var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--lum)}
+.bk-txt p{margin:0;font-size:14.5px;line-height:1.5;color:var(--soft)}
+/* flipbook: the virtual reading edition, pages turning on their own */
+.fb{position:relative;width:min(300px,100%);aspect-ratio:300/212;margin:2px auto 0;perspective:900px}
+.fb .pg2{position:absolute;top:0;width:50%;height:100%;background:linear-gradient(160deg,#FAF8F2,#F0EBE0);overflow:hidden}
+.fb .L{left:0;box-shadow:inset -10px 0 14px -10px rgba(0,0,0,.35)}.fb .R{right:0;box-shadow:inset 10px 0 14px -10px rgba(0,0,0,.35)}
+.fb .leaf{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.45,.05,.3,1)}
+.fb .leaf.turn{transform:rotateY(-180deg)}
+.fb .face{position:absolute;inset:0;backface-visibility:hidden;background:linear-gradient(160deg,#FAF8F2,#F0EBE0);overflow:hidden}
+.fb .face.back{transform:rotateY(180deg)}
+.fb .cov{background:url(media/golpe-cover.jpg) center/cover,#DCD3BC}
+.fb .shadow{position:absolute;inset:0;pointer-events:none;box-shadow:0 18px 40px -14px rgba(0,0,0,.7)}
+.fb .spine{position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.25),transparent);pointer-events:none}
+.pgc{position:absolute;inset:12px 12px 14px;display:flex;flex-direction:column;gap:3.5px}
+.pgc .rh{font:400 4px/1 var(--mono);letter-spacing:.3em;color:#B8AEA0;text-align:center;margin-bottom:5px}
+.pgc i{display:block;height:2.2px;border-radius:2px;background:#9A8F80;opacity:.55}
+.pgc .ch{font:400 26px/1 'Times New Roman',serif;color:#2C2820;text-align:center;margin:18px 0 10px}
+.pgc .pn{position:absolute;bottom:-6px;left:0;right:0;text-align:center;font:400 4.5px var(--mono);color:#A8A098}
+#bkm:empty{display:none}
+#bkm .bigcov{position:relative;display:grid;place-items:center;height:min(230px,30vh);aspect-ratio:600/848;margin:0 auto;border-radius:3px 8px 8px 3px;background:linear-gradient(180deg,rgba(15,63,58,.05),rgba(15,63,58,.55)),url(media/verde-cover.jpg) center/cover,#4FA597;outline:1px solid rgba(216,243,236,.6);outline-offset:-9px;box-shadow:0 18px 40px -14px rgba(0,0,0,.7)}
+#bkm .bigcov .bt{font:italic 500 34px/1 var(--serif);color:#F4FFFB;text-shadow:0 2px 14px rgba(15,63,58,.85)}
+#bkm .bigcov .bs{position:absolute;bottom:16px;font:400 7.5px/1 var(--mono);letter-spacing:.18em;color:#E6FBF5}#bkm video{height:min(210px,27vh);width:auto;max-width:100%;border-radius:10px;background:#0B0D26;display:block}
+.foot{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);background:#1B1E52;
+  padding-block:18px 28px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{text-decoration:none;font:500 13px/1 var(--display);border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--soft)}
+.links a:hover{color:var(--ink);border-color:var(--lum)}
+.mail{display:flex;align-items:center;gap:10px;font:400 13px/1.4 var(--mono);color:var(--soft)}
+.mail button{font:600 12px/1 var(--display);background:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+@media (max-width:860px){
+  .stage{min-height:0;display:flex;flex-direction:column}
+  .viz{position:relative;height:min(92vw,540px);min-height:380px;order:2}
+  .intro{position:relative;transform:none;left:auto;top:auto;max-width:none;order:1;padding:88px max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+  .card{position:relative;right:auto;bottom:auto;order:3;margin:0 max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));width:auto}
+  .astro{font-size:9.5px;letter-spacing:.12em;padding:8px}
+}
+@media (min-width:861px){.viz{position:absolute;inset:0}}
+@media (prefers-reduced-motion:reduce){.astro,.bk,.bk .cv{transition:none}.flow li{animation:none;opacity:1}.flow li i{animation:none;opacity:1;transform:rotate(-14deg)}}
+</style>
+</head>
+<body>
+
+<section class="stage" aria-label="Denno Gamboa, work in orbit">
+  <div class="top">
+    <span class="brand">DENNO GAMBOA<i>Madrid</i></span>
+    <span class="for">For the CATCHES team</span>
+  </div>
+
+  <div class="intro">
+    <p class="hi">Hi Andy, and hello to the team.</p>
+    <h1>Look <span>closer.</span></h1>
+    <p class="lede">Ten years making skin, fabric and product look real. Now I build the tools that keep them real in AI images, and I write and animate my own stories. Each light is something I made.</p>
+    <p class="how">Drag to turn · touch a light to open it</p>
+  </div>
+
+  <div class="viz" id="viz">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="labels" id="labels"></div>
+  </div>
+
+  <aside class="card" id="card" aria-live="polite">
+    <span class="k" id="ck">The engines</span>
+    <h2 id="ch">HERA LAB</h2>
+    <div class="media" id="cm"></div>
+    <p id="cp">Locks a product's geometry first, then builds light, atmosphere and texture around it. The piece never changes; the world around it does.</p>
+    <a class="go" id="cg" href="https://hera-vercel.vercel.app/" target="_blank" rel="noopener">Open it ↗</a>
+  </aside>
+</section>
+
+<footer class="foot">
+  <nav class="links" aria-label="All links">
+    <a href="https://heraaistudio.com/" target="_blank" rel="noopener">heraaistudio.com</a>
+    <a href="https://heraskinlab.com/" target="_blank" rel="noopener">HERA Skin Lab</a>
+    <a href="https://hera-vercel.vercel.app/" target="_blank" rel="noopener">HERA LAB engines</a>
+    <a href="https://hera-vercel.vercel.app/studio" target="_blank" rel="noopener">Studio app</a>
+    <a href="https://hera-lab3.vercel.app/cv/" target="_blank" rel="noopener">CV and reel</a>
+  </nav>
+  <div class="mail"><span id="mail">denno@heraaistudio.com</span><button type="button" id="copy">Copy</button><span id="ok" aria-live="polite"></span></div>
+</footer>
+
+<script>
+(() => {
+  const FLOW = `<ol class="flow" aria-label="Example: one idea going through Cerebro">
+    <li><b>Idea</b><span>“The skin test should be timed.”</span></li>
+    <li><b>Sorted</b><span>Project · Skin Lab</span></li>
+    <li><b>Next step</b><span>One image, start to finish</span></li>
+    <li><b>Today · B2</b><span>90 min block</span></li>
+    <li><b>Done</b><span>Stamped 11:40</span><i>DONE</i></li>
+    <li><b>Memory</b><span>Rule saved for every session</span></li></ol>`;
+  const BOOKS = [
+    { t:'Golpe de estado', g:'Novel · the virtual book', flip:true, d:'Three men run together every morning for forty-six days. The running is where the truth comes out. Finished; its fourth chapter, “The Receipt”, is on submission in English. Below, the reading edition I built for the web.' },
+    { t:'Kierck', g:'Animated film', d:'The night a house blew apart, and everything that started there. Rotoscoped from live action and repainted frame by frame, with an original score.', video:'media/kierck-desesperanza.mp4', poster:'media/kierck-desesperanza.jpg' },
+    { t:'Verde agua', g:'Drama series · six episodes', img:'media/verde-cover.jpg', d:'Grief told in precise fragments, one image per scene. Darío opens it with a letter to the reader. The cover is made from the handwritten plan of the series. Series bible complete.' },
+  ];
+  const SHELF = `<div class="shelf-wrap"><div class="shelf" role="group" aria-label="The three books">${BOOKS.map((b,i)=>`<button type="button" class="bk bk${i}" aria-pressed="false"><span class="pg"><i>${b.t}</i><em>${b.g}</em></span><span class="cv"><b>${b.t}</b></span></button>`).join('')}</div><div class="bk-txt"><em id="bkg"></em><p id="bkd"></p><div id="bkm"></div></div></div>`;
+  function bindShelf(root){ const bs=[...root.querySelectorAll('.bk')];
+    const set=i=>{ bs.forEach((b,j)=>{ b.classList.toggle('open',j===i); b.setAttribute('aria-pressed',String(j===i)); });
+      const b=BOOKS[i]; root.querySelector('#bkg').textContent=b.t+' · '+b.g; root.querySelector('#bkd').textContent=b.d;
+      const m=root.querySelector('#bkm'); m.innerHTML='';
+      if(b.flip){ m.appendChild(flipbook()); }
+      if(b.img){ const c=document.createElement('div'); c.className='bigcov'; c.setAttribute('role','img'); c.setAttribute('aria-label',b.t+' cover'); c.innerHTML='<span class="bt">'+b.t+'</span><span class="bs">DENNO GAMBOA · SERIES</span>'; m.appendChild(c); }
+      if(b.video){ const v=document.createElement('video'); v.src=b.video; v.poster=b.poster; v.controls=true; v.playsInline=true; v.loop=true; v.preload='metadata'; v.setAttribute('aria-label',b.t+' video'); m.appendChild(v); } };
+    bs.forEach((b,i)=>b.addEventListener('click',()=>set(i))); set(0); }
+  let fbTimer=null;
+  function pageHTML(n){ const chap = n%7===1; let h=`<div class="pgc"><div class="rh">${n%2?'GOLPE DE ESTADO':'DENNO GAMBOA'}</div>`;
+    if(chap) h+=`<div class="ch">${Math.ceil(n/7)}</div>`;
+    const lines = chap? 9 : 17; for(let k=0;k<lines;k++){ const w = k===lines-1? 30+Math.random()*40 : 88+Math.random()*12; h+=`<i style="width:${w}%;${k%6===0&&!chap?'margin-left:8%;':''}"></i>`; }
+    return h+`<div class="pn">${n}</div></div>`; }
+  function flipbook(){ clearInterval(fbTimer);
+    const el=document.createElement('div'); el.className='fb'; el.setAttribute('role','img'); el.setAttribute('aria-label','The virtual book of Golpe de estado turning its pages');
+    el.innerHTML='<div class="shadow"></div><div class="pg2 L"></div><div class="pg2 R"></div><div class="leaf"><div class="face front cov"></div><div class="face back"></div></div><div class="spine"></div>';
+    const L=el.querySelector('.L'), Rr=el.querySelector('.R'), leaf=el.querySelector('.leaf'), fr=leaf.querySelector('.front'), bk=leaf.querySelector('.back');
+    let n=0; L.style.visibility='hidden'; bk.innerHTML=pageHTML(1); Rr.innerHTML=pageHTML(2);
+    const step=()=>{ if(!el.isConnected){ clearInterval(fbTimer); return; }
+      leaf.classList.add('turn');
+      setTimeout(()=>{ L.style.visibility='visible'; L.innerHTML=bk.innerHTML; n+=2;
+        if(n>=26){ n=0; L.style.visibility='hidden'; fr.className='face front cov'; fr.innerHTML=''; bk.innerHTML=pageHTML(1); Rr.innerHTML=pageHTML(2); }
+        else { fr.className='face front'; fr.innerHTML=Rr.innerHTML; bk.innerHTML=pageHTML(n+1); Rr.innerHTML=pageHTML(n+2); }
+        leaf.style.transition='none'; leaf.classList.remove('turn'); void leaf.offsetWidth; leaf.style.transition=''; }, 400); };
+    if(!quiet) fbTimer=setInterval(step, n===0? 700 : 560);
+    return el; }
+
+  // o: orbit, t: phase
+  const A = [
+    { id:'lab', label:'HERA Lab', k:'The engines', h:'HERA LAB', p:"Locks a product's geometry first, then builds light, atmosphere and texture around it. The piece never changes; the world around it does.", url:'https://hera-vercel.vercel.app/', o:0, t:0.3 },
+    { id:'skin', label:'Skin Lab', k:'The problem I solve', h:'HERA Skin Lab', p:'Generated skin looks like wax. Skin Lab gives it the texture back without touching the face: fidelity 0.33 → 0.83 on my test bench.', url:'https://heraskinlab.com/', o:0, t:3.4 },
+    { id:'cerebro', label:'Cerebro', k:'How I work', h:'Cerebro', p:'My own operating system. Every AI session I work with reads and writes it. Watch one idea go through it.', flow:true, o:1, t:1.2 },
+    { id:'stories', label:'Stories', k:'The trilogy', h:'Three stories, one narrator', p:'A novel, an animated film and a series, linked by the same writer, Darío. Open each book.', stories:true, o:1, t:3.3 },
+    { id:'roto', label:'Rotoscope', k:'Kierck · the method', h:'One figure, a hundred styles', p:'Every frame starts as live action, then gets traced and repainted: charcoal, watercolour, ink, collage, silhouette. The grid is the style library; the clip is the master.', video:'media/kierck-roto.mp4', poster:'media/kierck-roto.jpg', img:'media/kierck-styles.jpg', o:1, t:5.3 },
+    { id:'studio', label:'HERA Studio', k:'The studio', h:'heraaistudio.com', p:'Campaigns, product and skin for beauty and luxury. On the home page, move the loupe over the skin.', url:'https://heraaistudio.com/', o:2, t:0.2 },
+    { id:'app', label:'Studio app', k:'The campaign app', h:'HERA Studio app', p:'Where a campaign gets built: diffusion upscaling for realism, a carousel builder, a scheduler and a moodboard, in one place.', url:'https://hera-vercel.vercel.app/studio', o:2, t:2.3 },
+    { id:'cv', label:'CV · reel', k:'Twenty seconds, ten years', h:'CV and reel', p:'Retouch for Inditex, Mango and Carolina Herrera, generative AI at Hogarth (WPP), art direction at Warner Bros. One page, three versions, one reel.', url:'https://hera-lab3.vercel.app/cv/', o:2, t:4.3 },
+  ];
+  const ORB = [ { r:2.0, tilt:1.18, roll:-0.16, sp:1.0 }, { r:2.5, tilt:1.26, roll:0.14, sp:0.75 }, { r:3.0, tilt:1.12, roll:-0.05, sp:0.55 } ];
+
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const viz=document.getElementById('viz'), gl=document.getElementById('gl'), ov=document.getElementById('ov'), o2=ov.getContext('2d'), labels=document.getElementById('labels');
+  let W=0,H=0,dpr=1,R=100,cx=0,cy=0,narrow=false, ay=0.6, ax=0.28, vy=quiet?0:0.0011, drag=null, hover=false, moved=0, sel='lab';
+
+  // ---------- particles ----------
+  const N = innerWidth<700 ? 9000 : 16000;
+  const pos=new Float32Array(N*3), att=new Float32Array(N*2);
+  const hot=[...Array(7)].map(()=>{ const u=Math.random()*2-1, th=Math.random()*6.283, s=Math.sqrt(1-u*u); return [s*Math.cos(th),u,s*Math.sin(th)]; });
+  for(let i=0;i<N;i++){
+    let x,y,z,size,tone=Math.random();
+    if(i < N*0.025){ const h=hot[i%hot.length], sp=0.16+Math.random()*0.12; x=h[0]+(Math.random()-.5)*sp; y=h[1]+(Math.random()-.5)*sp; z=h[2]+(Math.random()-.5)*sp; const l=Math.hypot(x,y,z)||1, rr=0.92+Math.random()*0.12; x=x/l*rr; y=y/l*rr; z=z/l*rr; size=0.9+Math.random()*1.4; tone=0.7+Math.random()*0.3; }
+    else { const u=Math.random()*2-1, th=Math.random()*6.283, s=Math.sqrt(1-u*u); const shell=Math.random()<0.78; const rr = shell ? 0.84+Math.random()*0.18+0.06*Math.sin(th*3+u*5) : Math.pow(Math.random(),0.5)*0.85;
+      x=s*Math.cos(th)*rr; y=u*rr*0.95; z=s*Math.sin(th)*rr; size=0.5+Math.pow(Math.random(),3)*2.4; }
+    pos.set([x,y,z],i*3); att.set([size,tone],i*2);
+  }
+  let G=null;
+  try{ G=gl.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false}); }catch(e){}
+  let prog,uY,uX,uR,uC,uRes,uT,uS;
+  if(G){
+    const vs=`attribute vec3 p;attribute vec2 a;uniform float yaw,pitch,R,t,sc;uniform vec2 c,res;varying float al;varying vec3 col;
+    void main(){ float cy=cos(yaw),sy=sin(yaw); vec3 q=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy); float cp=cos(pitch),sp=sin(pitch); q=vec3(q.x,q.y*cp-q.z*sp,q.y*sp+q.z*cp);
+      float br=1.0+0.035*sin(t*0.0011+p.y*3.0); q*=br; float s=2.3/(2.3+q.z); vec2 px=c+q.xy*R*s; gl_Position=vec4(px/res*2.0-1.0,0.0,1.0); gl_Position.y=-gl_Position.y;
+      float d=1.0-(q.z+1.0)*0.5; float tw=a.y>0.8? 0.55+0.45*sin(t*0.003+p.x*40.0):1.0; al=(0.14+1.1*d*d)*tw*(a.y>0.9?0.8:1.0);
+      gl_PointSize=max(1.0,a.x*s*s*sc);
+      vec3 c1=vec3(0.48,0.525,0.84), c2=vec3(0.667,0.702,0.89), c3=vec3(0.79,0.81,0.94), c4=vec3(0.96,0.96,1.0);
+      col = a.y<0.2? mix(c1,c2,a.y/0.2) : a.y<0.8? mix(c2,c3,(a.y-0.2)/0.6) : mix(c3,c4,(a.y-0.8)/0.2); }`;
+    const fs=`precision mediump float;varying float al;varying vec3 col;void main(){ vec2 d=gl_PointCoord-0.5; float r=length(d)*2.0; float k=exp(-r*r*3.5)*(1.0-smoothstep(0.8,1.0,r)); gl_FragColor=vec4(col*k*al,k*al); }`;
+    const sh=(t,src)=>{const s=G.createShader(t);G.shaderSource(s,src);G.compileShader(s);if(!G.getShaderParameter(s,G.COMPILE_STATUS))throw new Error(G.getShaderInfoLog(s));return s;};
+    try{ prog=G.createProgram(); G.attachShader(prog,sh(G.VERTEX_SHADER,vs)); G.attachShader(prog,sh(G.FRAGMENT_SHADER,fs)); G.linkProgram(prog); G.useProgram(prog);
+      const b1=G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER,b1); G.bufferData(G.ARRAY_BUFFER,pos,G.STATIC_DRAW); const lp=G.getAttribLocation(prog,'p'); G.enableVertexAttribArray(lp); G.vertexAttribPointer(lp,3,G.FLOAT,false,0,0);
+      const b2=G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER,b2); G.bufferData(G.ARRAY_BUFFER,att,G.STATIC_DRAW); const la=G.getAttribLocation(prog,'a'); G.enableVertexAttribArray(la); G.vertexAttribPointer(la,2,G.FLOAT,false,0,0);
+      uY=G.getUniformLocation(prog,'yaw'); uX=G.getUniformLocation(prog,'pitch'); uR=G.getUniformLocation(prog,'R'); uC=G.getUniformLocation(prog,'c'); uRes=G.getUniformLocation(prog,'res'); uT=G.getUniformLocation(prog,'t'); uS=G.getUniformLocation(prog,'sc');
+      G.enable(G.BLEND); G.blendFunc(G.ONE,G.ONE); G.clearColor(0,0,0,0);
+    }catch(e){ G=null; }
+  }
+
+  // ---------- labels ----------
+  const btn={};
+  A.forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.className='astro'; b.textContent=a.label; b.setAttribute('aria-pressed',String(a.id===sel)); b.addEventListener('click',()=>pick(a.id)); labels.appendChild(b); btn[a.id]=b; });
+
+  function pick(id){ sel=id; const a=A.find(x=>x.id===id);
+    document.getElementById('ck').textContent=a.k; document.getElementById('ch').textContent=a.h; document.getElementById('cp').textContent=a.p;
+    const old=document.getElementById('cg'); let el;
+    if(a.url){ el=document.createElement('a'); el.className='go'; el.href=a.url; el.target='_blank'; el.rel='noopener'; el.textContent='Open it ↗'; } else { el=document.createElement('span'); el.hidden=true; }
+    el.id='cg'; old.replaceWith(el);
+    const cm=document.getElementById('cm'); cm.innerHTML='';
+    if(a.flow) cm.innerHTML=FLOW;
+    if(a.stories){ cm.innerHTML=SHELF; bindShelf(cm); }
+    if(a.video){ const v=document.createElement('video'); v.src=a.video; v.poster=a.poster||''; v.loop=true; v.playsInline=true; v.muted=true; v.autoplay=true; v.controls=true; v.preload='metadata'; v.setAttribute('aria-label',a.h+' video'); cm.appendChild(v); v.play&&v.play().catch(()=>{}); }
+    if(a.img){ const im=document.createElement('img'); im.src=a.img; im.alt='Grid of more than a hundred painted versions of the same figure'; im.loading='lazy'; cm.appendChild(im); }
+    A.forEach(x=>btn[x.id].setAttribute('aria-pressed',String(x.id===id))); }
+
+  function size(){ const r=viz.getBoundingClientRect(); dpr=Math.min(2,devicePixelRatio||1); W=r.width; H=r.height;
+    for(const c of [gl,ov]){ c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
+    o2.setTransform(dpr,0,0,dpr,0,0); if(G) G.viewport(0,0,gl.width,gl.height);
+    narrow=innerWidth<=860; cx= narrow? W/2 : W*0.6; cy=H*0.5; R=Math.min(narrow? W*0.145 : W*0.085, H*0.16); }
+  addEventListener('resize',size); size();
+
+  const rot=(x,y,z)=>{ const c=Math.cos(ay),s=Math.sin(ay); let X=x*c-z*s, Z=x*s+z*c; const cp=Math.cos(ax),sp=Math.sin(ax); const Y=y*cp-Z*sp; Z=y*sp+Z*cp; return [X,Y,Z]; };
+  const proj=(x,y,z,F=2.3)=>{ const s=F/(F+z); return [cx+x*R*s, cy+y*R*s, s]; };
+  const projO=(x,y,z)=>proj(x,y,z,7);
+  function orbitPt(o,t){ let x=Math.cos(t)*o.r, z=Math.sin(t)*o.r, y=0;
+    const ct=Math.cos(o.tilt), st=Math.sin(o.tilt); [y,z]=[-z*st*0.3, z*ct];  // flatten into a tilted ring
+    const cr=Math.cos(o.roll), sr=Math.sin(o.roll); [x,y]=[x*cr-y*sr, x*sr+y*cr];
+    return rot(x,y,z); }
+
+  let t0=performance.now();
+  function frame(now){
+    const dt=Math.min(50,now-t0); t0=now; if(!drag && !hover) ay+=vy*dt/16;
+    // particles
+    if(G){ G.clear(G.COLOR_BUFFER_BIT); G.uniform1f(uY,ay); G.uniform1f(uX,ax); G.uniform1f(uR,R*dpr); G.uniform2f(uC,cx*dpr,cy*dpr); G.uniform2f(uRes,gl.width,gl.height); G.uniform1f(uT,quiet?0:now); G.uniform1f(uS,Math.max(1.4,R*dpr*0.017)); G.drawArrays(G.POINTS,0,N); }
+    o2.clearRect(0,0,W,H);
+    o2.globalCompositeOperation='lighter';
+    if(!G){ for(let i=0;i<N;i+=3){ const [x,y,z]=rot(pos[i*3],pos[i*3+1],pos[i*3+2]); const [px,py,s]=proj(x,y,z); const d=1-(z+1)/2; o2.fillStyle=`rgba(170,179,227,${.08+.5*d*d})`; o2.beginPath(); o2.arc(px,py,att[i*2]*s*.8,0,7); o2.fill(); } }
+    // core bloom
+    { const g=o2.createRadialGradient(cx,cy,0,cx,cy,R*1.6); g.addColorStop(0,'rgba(201,206,240,.28)'); g.addColorStop(.45,'rgba(170,179,227,.14)'); g.addColorStop(1,'rgba(170,179,227,0)'); o2.fillStyle=g; o2.beginPath(); o2.arc(cx,cy,R*1.6,0,7); o2.fill(); }
+    // orbits: brighter in front, faint behind
+    ORB.forEach(o=>{ let prev=null; for(let k=0;k<=160;k++){ const [x,y,z]=orbitPt(o,k/160*6.2832); const [px,py]=projO(x,y,z);
+      if(prev){ const front=z<0; o2.strokeStyle= front? 'rgba(221,225,255,.5)' : 'rgba(201,206,240,.14)'; o2.lineWidth=front?1.1:.8; o2.beginPath(); o2.moveTo(prev[0],prev[1]); o2.lineTo(px,py); o2.stroke(); } prev=[px,py]; } });
+    // astros
+    const pts=A.map(a=>{ const o=ORB[a.o]; const tt=a.t+(quiet?0:now*0.00005*o.sp); const [x,y,z]=orbitPt(o,tt); const [px,py,s]=projO(x,y,z);
+      const behind = z>0 && Math.hypot(px-cx,py-cy) < R*1.05; a.px=px; a.py=py; a.z=z; a.behind=behind;
+      const gr=(a.id===sel?58:44)*s; const g=o2.createRadialGradient(px,py,0,px,py,gr);
+      g.addColorStop(0,`rgba(255,255,255,${behind?.25:.95})`); g.addColorStop(.12,`rgba(221,225,255,${behind?.15:.6})`); g.addColorStop(.45,`rgba(170,179,227,${behind?.08:.28})`); g.addColorStop(1,'rgba(170,179,227,0)');
+      o2.fillStyle=g; o2.beginPath(); o2.arc(px,py,gr,0,7); o2.fill();
+      if(!behind){ o2.strokeStyle='rgba(255,255,255,.35)'; o2.lineWidth=.8; o2.beginPath(); o2.moveTo(px-gr*.55,py); o2.lineTo(px+gr*.55,py); o2.stroke(); }
+      if(a.id===sel && !behind){ o2.strokeStyle='rgba(221,225,255,.7)'; o2.lineWidth=1; o2.beginPath(); o2.arc(px,py,11*s,0,7); o2.stroke(); }
+      return a; });
+    o2.globalCompositeOperation='source-over';
+    // labels: front first, skip any that would collide
+    const placed=[];
+    pts.slice().sort((a,b)=>a.z-b.z).forEach(a=>{ const b=btn[a.id]; const w=b.offsetWidth||90, h=b.offsetHeight||30; const lx=a.px-w/2, ly=a.py+10;
+      const hit=placed.some(r=>lx<r[0]+r[2]+4 && lx+w+4>r[0] && ly<r[1]+r[3] && ly+h>r[1]);
+      b.style.transform=`translate(${lx}px,${ly}px)`;
+      b.classList.toggle('off',hit); b.classList.toggle('dim',!hit && a.behind);
+      if(!hit) placed.push([lx,ly,w,h]); });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  viz.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') hover=true; }); viz.addEventListener('pointerleave',()=>{ hover=false; });
+  ov.addEventListener('pointerdown',e=>{ moved=0; drag={x:e.clientX,y:e.clientY,ay,ax}; ov.classList.add('drag'); ov.setPointerCapture(e.pointerId); });
+  ov.addEventListener('pointermove',e=>{ if(!drag) return; moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y); ay=drag.ay+(e.clientX-drag.x)*0.006; ax=Math.max(-0.25,Math.min(0.8,drag.ax+(e.clientY-drag.y)*0.004)); });
+  const up=e=>{ if(drag && moved<6 && e.type==='pointerup'){ const r=ov.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let best=null, bd=50;
+      A.forEach(a=>{ const d=Math.hypot(a.px-x,a.py-y); if(d<bd){bd=d;best=a;} }); if(best) pick(best.id); }
+    drag=null; ov.classList.remove('drag'); };
+  ov.addEventListener('pointerup',up); ov.addEventListener('pointercancel',up);
+
+  const cb=document.getElementById('copy'), ok=document.getElementById('ok'), m=document.getElementById('mail');
+  cb.addEventListener('click',()=>{ const s=()=>{const r=document.createRange(); r.selectNodeContents(m); const g=getSelection(); g.removeAllRanges(); g.addRange(r); ok.textContent='Selected';};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(m.textContent).then(()=>{ok.textContent='Copied';},s); else s(); });
+})();
+</script>
+</body>
+</html>
