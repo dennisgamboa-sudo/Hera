@@ -16,7 +16,7 @@ loc()  { curl -s -o /dev/null -m 20 -w '%{redirect_url}' "$1"; }
 html=$(curl -s -m 20 "$D/")
 [ "$(code "$D/")" = 200 ] && ok "portada responde 200" || bad "portada no responde 200"
 grep -q '<title>HERA Studio</title>' <<<"$html" && ok "título HERA Studio" || bad "falta el título HERA Studio"
-grep -q 'Imagen que aguanta' <<<"$html" && ok "titular de la portada" || bad "falta el titular «Imagen que aguanta»"
+grep -q 'Made for' <<<"$html" && ok "titular de la portada" || bad "falta el titular «Made for a close look»"
 grep -q 'id="skin-gl"' <<<"$html" && ok "lienzo de la piel (lupa)" || bad "falta el lienzo de la piel"
 grep -q 'lucky.mp4' <<<"$html" && ok "LUCKY en Trabajo" || bad "falta LUCKY en Trabajo"
 

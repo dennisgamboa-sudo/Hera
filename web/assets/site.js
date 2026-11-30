@@ -60,7 +60,7 @@
 
   // Pista de la lupa: se va cuando alguien la usa
   const hint = $('#hint');
-  if (hint && !fine) hint.lastChild.textContent = 'Toca y arrastra sobre la piel';
+  if (hint && !fine) hint.lastChild.textContent = 'Touch and drag over the skin';
 
   // Filtro por tipo de cliente
   const btns = [...document.querySelectorAll('[data-who]')];
@@ -162,14 +162,14 @@
   const select = () => { const r = document.createRange(); r.selectNodeContents(mail); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
   if (copy) copy.addEventListener('click', () => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(copy.dataset.copy).then(() => say('Copiado'), () => { select(); say('Selecciónalo y copia'); });
-    } else { select(); say('Selecciónalo y copia'); }
+      navigator.clipboard.writeText(copy.dataset.copy).then(() => say('Copied'), () => { select(); say('Select it and copy'); });
+    } else { select(); say('Select it and copy'); }
   });
 
   // Hora de Madrid
   const clock = $('#clock');
   if (clock) {
-    const f = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+    const f = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
     const tick = () => { clock.textContent = f.format(new Date()); };
     tick(); setInterval(tick, 15000);
   }
